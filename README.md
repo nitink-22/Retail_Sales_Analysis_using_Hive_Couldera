@@ -18,11 +18,6 @@ This project analyses retail sales data using Apache Hive in a Cloudera environm
 - Analyses revenue by city and product category.
 - Identifies the best-selling products.
 
-## Repository Contents
-- `data/` — retail sales CSV dataset.
-- `screenshots/` — screenshots of Hive commands and query results.
-- `retail_sales_hive_commands.md` — commented commands used to run the project.
-- `README.md` — project documentation.
 
 ## Authors / Collaborators
 - Nitin Kumar
