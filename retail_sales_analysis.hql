@@ -4,8 +4,7 @@ CREATE DATABASE IF NOT EXISTS retail_analytics;
 USE retail_analytics;
 
 -- Step 2: Create a table matching the CSV columns
--- Upload retail_sales.csv to HDFS first, for example:
--- /user/<your_username>/retail_sales.csv
+
 CREATE EXTERNAL TABLE retail_sales (
     order_id INT,
     order_date STRING,
@@ -21,42 +20,54 @@ STORED AS TEXTFILE
 LOCATION '/user/cloudera/project'
 TBLPROPERTIES ('skip.header.line.count'='1');
 
--- Step 3: Load the CSV from HDFS into Hive
-LOAD DATA INPATH '/user/<your_username>/retail_sales.csv'
-INTO TABLE retail_sales;
 
--- Step 4: Check that the data loaded
+-- Step 3: Check that the data loaded
+
+SHOW TABLES;
 SELECT * FROM retail_sales LIMIT 10;
 
 -- Query 1: Total number of orders
-SELECT COUNT(*) AS total_orders
-FROM retail_sales;
+SELECT COUNT(order_id) FROM retail_sales;
 
--- Query 2: Total revenue
-SELECT SUM(quantity * unit_price) AS total_revenue
-FROM retail_sales;
+-- Query 2: First Sales Analysis
+SELECT SUM(quantity * unit_price)
+FROM retail_sales
+WHERE order_id IS NOT NULL;
 
 -- Query 3: Revenue by city
 SELECT city, SUM(quantity * unit_price) AS revenue
 FROM retail_sales
+WHERE order_id IS NOT NULL
 GROUP BY city
 ORDER BY revenue DESC;
 
 -- Query 4: Best-selling products by units sold
-SELECT product, SUM(quantity) AS units_sold
+SELECT product,
+SUM(quantity) AS total_quantity
 FROM retail_sales
+WHERE order_id IS NOT NULL
 GROUP BY product
-ORDER BY units_sold DESC;
+ORDER BY total_quantity DESC;
 
 -- Query 5: Revenue by product category
-SELECT category, SUM(quantity * unit_price) AS revenue
+SELECT category,
+SUM(quantity * unit_price) AS revenue
 FROM retail_sales
+WHERE order_id IS NOT NULL
 GROUP BY category
 ORDER BY revenue DESC;
+
+-- Query 5: Product wise sales
+SELECT product,
+SUM(quantity) AS total_quantity
+FROM retail_sales
+WHERE order_id IS NOT NULL
+GROUP BY product
+ORDER BY total_quantity DESC;
 
 -- Query 6: Average order value (revenue per order record)
 SELECT
 SUM(quantity * unit_price) / COUNT(DISTINCT order_id)
-AS average_order_value
+AS avg_order_value
 FROM retail_sales
 WHERE order_id IS NOT NULL;
