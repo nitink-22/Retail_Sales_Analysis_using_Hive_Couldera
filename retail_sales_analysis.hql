@@ -6,7 +6,7 @@ USE retail_analytics;
 -- Step 2: Create a table matching the CSV columns
 -- Upload retail_sales.csv to HDFS first, for example:
 -- /user/<your_username>/retail_sales.csv
-CREATE TABLE IF NOT EXISTS retail_sales (
+CREATE EXTERNAL TABLE retail_sales (
     order_id INT,
     order_date STRING,
     city STRING,
@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS retail_sales (
 ROW FORMAT DELIMITED
 FIELDS TERMINATED BY ','
 STORED AS TEXTFILE
+LOCATION '/user/cloudera/project'
 TBLPROPERTIES ('skip.header.line.count'='1');
 
 -- Step 3: Load the CSV from HDFS into Hive
@@ -54,5 +55,8 @@ GROUP BY category
 ORDER BY revenue DESC;
 
 -- Query 6: Average order value (revenue per order record)
-SELECT AVG(quantity * unit_price) AS average_order_value
-FROM retail_sales;
+SELECT
+SUM(quantity * unit_price) / COUNT(DISTINCT order_id)
+AS average_order_value
+FROM retail_sales
+WHERE order_id IS NOT NULL;
