@@ -57,7 +57,7 @@ WHERE order_id IS NOT NULL
 GROUP BY category
 ORDER BY revenue DESC;
 
--- Query 5: Product wise sales
+-- Query 6: Product wise sales
 SELECT product,
 SUM(quantity) AS total_quantity
 FROM retail_sales
@@ -65,7 +65,7 @@ WHERE order_id IS NOT NULL
 GROUP BY product
 ORDER BY total_quantity DESC;
 
--- Query 6: Average order value (revenue per order record)
+-- Query 7: Average order value (revenue per order record)
 SELECT
 SUM(quantity * unit_price) / COUNT(DISTINCT order_id)
 AS avg_order_value
